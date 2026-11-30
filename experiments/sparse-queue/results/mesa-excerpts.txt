@@ -1,0 +1,28 @@
+Mesa mesa-26.2.5, fetched from https://gitlab.freedesktop.org/mesa/mesa/-/raw/mesa-26.2.5/<path> on 2026-11-28.
+
+src/amd/vulkan/radv_buffer.c, radv_create_buffer (about line 70):
+   if (pdev->info.compiler_info.has_smem_with_null_prt_bug &&
+       (buffer->vk.create_flags & VK_BUFFER_CREATE_SPARSE_RESIDENCY_BIT) &&
+       (buffer->vk.usage & (VK_BUFFER_USAGE_2_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_2_UNIFORM_BUFFER_BIT |
+                            VK_BUFFER_USAGE_2_SHADER_DEVICE_ADDRESS_BIT))) {
+      /* Emulate sparse residency for sparse buffers that might use SMEM reads. */
+      flags |= RADEON_FLAG_EMULATE_SPARSE_RESIDENCY;
+
+src/amd/common/ac_gpu_info.c:
+   out->has_smem_with_null_prt_bug = info->gfx_level <= GFX12 && info->gfx_level != GFX9 && info->family != CHIP_GFX1156;
+
+src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c, radv_amdgpu_winsys_bo_virtual_bind -> radv_amdgpu_virtual_bo_map:
+   r = radv_amdgpu_bo_va_op(ws, bo->bo_handle, bo_offset, size, parent->base.va + offset, ..., AMDGPU_VA_OP_REPLACE);
+   if (parent->emulate_sparse_residency) {
+      /* Bind the "LOW" address space to the same BO. */
+      r = radv_amdgpu_bo_va_op(ws, bo->bo_handle, bo_offset, size, low_va + offset, ..., AMDGPU_VA_OP_REPLACE);
+   radv_amdgpu_bo_va_op -> ac_drm_bo_va_op_raw (one DRM_AMDGPU_GEM_VA ioctl per call)
+
+src/amd/vulkan/radv_queue.c, radv_sparse_buffer_bind_memory (line 38): merges consecutive binds of the same memory
+   whose resourceOffset and memoryOffset are both contiguous into one radv_bo_virtual_bind call.
+
+src/amd/vulkan/radv_queue.c, radv_queue_sparse_submit (line 1865), the dedicated RADV_QUEUE_SPARSE queue:
+   /* We do a CPU wait here, in part to avoid more winsys mechanisms. ... we have to make sure the queue always has
+    * its submission thread enabled. */
+   src/amd/vulkan/radv_physical_device.h radv_dedicated_sparse_queue_enabled: has_timeline_syncobj && radv_sparse_enabled
+   src/amd/vulkan/radv_queue.c radv_queue_submit (line 1905): other queues call radv_queue_submit_bind_sparse_memory first.

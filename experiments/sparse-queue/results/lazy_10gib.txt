@@ -1,0 +1,12 @@
+lazy big: device AMD Radeon RX 6800 (RADV NAVI21)
+lazy big [recommended]: map 163840 shuffled pages: 516 ms, 0 binds pending
+lazy big [recommended]: draws touching   64 pages: first touch 10.23 / 11.62 / 11.00 ms (64 binds queued), same pages again 0.14 / 0.16 / 0.13 ms
+lazy big [recommended]: draws touching  512 pages: first touch 77.20 / 75.42 / 75.69 ms (510 binds queued), same pages again 0.21 / 0.22 / 0.22 ms
+lazy big [recommended]: draws touching 4096 pages: first touch 434.43 / 375.43 / 338.66 ms (3862 binds queued), same pages again 0.51 / 0.53 / 0.52 ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 20.72s
+lazy big: device AMD Radeon RX 6800 (RADV NAVI21)
+lazy big [recommended]: map 163840 shuffled pages: 1257 ms, 0 binds pending
+lazy big [recommended]: draws touching   64 pages: first touch 12.20 / 15.81 / 36.02 ms (64 binds queued), same pages again 0.30 / 0.39 / 0.24 ms
+lazy big [recommended]: draws touching  512 pages: first touch 103.79 / 86.15 / 101.11 ms (510 binds queued), same pages again 1.25 / 2.07 / 0.52 ms
+lazy big [recommended]: draws touching 4096 pages: first touch 540.94 / 511.05 / 405.94 ms (3862 binds queued), same pages again 4.00 / 1.46 / 1.10 ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 26.71s

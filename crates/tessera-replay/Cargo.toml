@@ -1,0 +1,33 @@
+[package]
+name = "tessera-replay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Plays a recorded trace through tessera-render and reports time per stage."
+
+build = "build.rs"
+
+[features]
+# Console shaders to pipelines (dxil-spirv built outside the tree, DXIL_SPIRV_DIR).
+dxil-spirv = ["tessera-render/dxil-spirv", "tessera-shaders/dxil-spirv"]
+
+[dependencies]
+tessera-proto = { workspace = true, features = ["std"] }
+tessera-render.workspace = true
+tessera-pool.workspace = true
+tessera-shaders.workspace = true
+ash.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+victory-shader.workspace = true
+zlib-rs.workspace = true
+
+[[example]]
+name = "shader-inflation"
+required-features = ["dxil-spirv"]
+
+[lints]
+workspace = true

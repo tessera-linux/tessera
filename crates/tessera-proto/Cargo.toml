@@ -1,0 +1,20 @@
+[package]
+name = "tessera-proto"
+description = "Layouts shared by the Windows-side shim and the Linux-side renderer: records, ids, pages, trace format, unix-call blocks."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# The trace reader, the checker and a file sink. The `no_std` core (records, chunk framing, the writer)
+# does not need it.
+std = ["dep:blake3"]
+
+[dependencies]
+blake3 = { workspace = true, optional = true }
+
+[lints]
+workspace = true

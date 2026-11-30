@@ -1,0 +1,158 @@
+// Indirect arguments, bounded on the GPU before a draw or dispatch reads them (docs/research/12).
+//
+// One invocation per record of an `ExecuteIndirect`. The title's argument buffer is read through its
+// device address and left untouched; the bounded record goes to a scratch buffer the real indirect command
+// reads. A record that asks for more than the limits below, that lies past the count buffer's count, or that
+// does not fit the submission's budget, becomes an empty record (all counts 0). The limits are the same
+// constants as `indirect.rs` (a unit test compares the numbers).
+//
+// The words are in `src/indirect_spirv.rs` (the regeneration command is in its header); a unit test builds nothing, so
+// regenerate it by hand when this file changes.
+#version 450
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+
+layout(local_size_x = 64) in;
+
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer Words { uint w[]; };
+
+// One entry per ExecuteIndirect (48 bytes, `indirect.rs` ENTRY_BYTES); a dispatch of (entries, chunks, 1) groups bounds
+// the records of all entries at once: group x is the entry, group y the chunk of 64 records.
+struct Cmd {
+    uint64_t src;        // first record of the title's arguments
+    uint64_t dst;        // first record of the bounded copy
+    uint64_t count;      // address of the count word, used when has_count is 1
+    uint64_t pad;
+    uint kind;           // 0 draw, 1 indexed draw, 2 dispatch, 10 mesh dispatch
+    uint stride_words;   // record size in words
+    uint records;        // records to bound (max_count)
+    uint has_count;
+};
+layout(buffer_reference, std430, buffer_reference_align = 8) buffer Cmds { Cmd c[]; };
+
+layout(push_constant) uniform Push {
+    uint64_t table;      // first entry of this dispatch
+    uint64_t budget;     // the submission's budget words
+} pc;
+
+// MAX_ELEMENTS_PER_INSTANCE, MAX_VERTEX_INSTANCES, MAX_GROUPS_X, MAX_GROUPS_YZ, MAX_GROUPS_TOTAL, MAX_MESH_GROUPS_X,
+// MAX_MESH_GROUPS_TOTAL, BUDGET_DEFAULT_LOG2 in indirect.rs
+const uint MAX_ELEMENTS = 8388608u;
+const uint MAX_VERTEX_INSTANCES = 67108864u;
+const uint MAX_GROUPS_X = 1048576u;
+const uint MAX_GROUPS_YZ = 65535u;
+const uint MAX_GROUPS_TOTAL = 1048576u;
+const uint MAX_MESH_X = 65535u;
+const uint MAX_MESH_TOTAL = 1048576u;
+const uint COST_PER_DISPATCH_GROUP = 64u;
+const uint COST_PER_MESH_GROUP = 128u;
+
+// words of the budget buffer: 0 work charged (never above the limit once the records in flight are settled), 1 records emptied for the budget,
+// 2 records emptied as out of range, 3 records shortened, 4 records looked at
+void main() {
+    Cmd p = Cmds(pc.table).c[gl_WorkGroupID.x];
+    uint i = gl_WorkGroupID.y * 64u + gl_LocalInvocationID.x;
+    if (i >= p.records) {
+        return;
+    }
+    Words src = Words(p.src);
+    Words dst = Words(p.dst);
+    Words bud = Words(pc.budget);
+    uint n = p.stride_words;
+    uint at = i * n;
+    atomicAdd(bud.w[4], 1u);
+
+    bool live = true;
+    if (p.has_count != 0u) {
+        live = i < Words(p.count).w[0];
+    }
+    uint a = src.w[at];
+    uint b = src.w[at + 1u];
+    uint c = (p.kind == 1u) ? 0u : src.w[at + 2u];
+    uint cost = 0u;
+    bool out_of_range = false;
+    bool shortened = false;
+    if (!live) {
+        a = 0u;
+        b = 0u;
+        c = 0u;
+    } else if (p.kind <= 1u) {
+        // a: vertices or indices per instance, b: instances
+        if (a >= MAX_ELEMENTS) {
+            a = 0u;
+            b = 0u;
+            out_of_range = true;
+        } else {
+            uint most = MAX_VERTEX_INSTANCES / max(a, 1u);
+            if (b > most) {
+                b = most;
+                shortened = true;
+            }
+            cost = a * b;
+        }
+    } else if (p.kind == 2u) {
+        if (a > MAX_GROUPS_X || b > MAX_GROUPS_YZ || c > MAX_GROUPS_YZ) {
+            a = 0u;
+            b = 0u;
+            c = 0u;
+            out_of_range = true;
+        } else {
+            uint64_t total = uint64_t(a) * uint64_t(b) * uint64_t(c);
+            if (total > uint64_t(MAX_GROUPS_TOTAL)) {
+                a = 0u;
+                b = 0u;
+                c = 0u;
+                out_of_range = true;
+            } else {
+                cost = uint(total) * COST_PER_DISPATCH_GROUP;
+            }
+        }
+    } else {
+        if (a > MAX_MESH_X || b > MAX_GROUPS_YZ || c > MAX_GROUPS_YZ) {
+            a = 0u;
+            b = 0u;
+            c = 0u;
+            out_of_range = true;
+        } else {
+            uint64_t total = uint64_t(a) * uint64_t(b) * uint64_t(c);
+            if (total > uint64_t(MAX_MESH_TOTAL)) {
+                a = 0u;
+                b = 0u;
+                c = 0u;
+                out_of_range = true;
+            } else {
+                cost = uint(total) * COST_PER_MESH_GROUP;
+            }
+        }
+    }
+    if (out_of_range) {
+        atomicAdd(bud.w[2], 1u);
+    } else if (shortened) {
+        atomicAdd(bud.w[3], 1u);
+    }
+    if (cost > 0u) {
+        // Charge the budget with one atomic add and judge by the value it returned: the record fits when everything charged
+        // before it plus its own cost is within the limit. A record that does not fit takes its charge back and runs empty. No
+        // retry loop, so a record is emptied only when the charges before it really leave no room (a compare-and-swap loop that
+        // gave up after 64 tries emptied about 13 % of the records of a frame with the budget far from spent).
+        // The counter can only wrap if the cost of the records in flight at once exceeds 2^32 minus the limit.
+        uint limit = bud.w[5];
+        uint prev = atomicAdd(bud.w[0], cost);
+        if (prev > limit || limit - prev < cost) {
+            atomicAdd(bud.w[0], 0u - cost);
+            a = 0u;
+            b = 0u;
+            c = 0u;
+            atomicAdd(bud.w[1], 1u);
+        }
+    }
+    // The rest of the record (first index, base vertex, start instance, padding) is copied as it is.
+    for (uint k = 0u; k < n; ++k) {
+        dst.w[at + k] = src.w[at + k];
+    }
+    dst.w[at] = a;
+    dst.w[at + 1u] = b;
+    if (p.kind != 1u) {
+        dst.w[at + 2u] = c;
+    }
+}

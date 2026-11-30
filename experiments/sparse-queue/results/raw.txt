@@ -1,0 +1,304 @@
+## queue families
+family 0: count 1 flags 0xf GFX COMPUTE TRANSFER SPARSE
+family 1: count 4 flags 0xe COMPUTE TRANSFER SPARSE
+family 2: count 1 flags 0x20 
+family 3: count 1 flags 0x40 
+family 4: count 1 flags 0x8 SPARSE
+## queue families with RADV_PERFTEST=transfer_queue (vulkaninfo)
+ queueCount                  = 1 queueFlags                  = QUEUE_GRAPHICS_BIT | QUEUE_COMPUTE_BIT | QUEUE_TRANSFER_BIT | QUEUE_SPARSE_BINDING_BIT
+ queueCount                  = 4 queueFlags                  = QUEUE_COMPUTE_BIT | QUEUE_TRANSFER_BIT | QUEUE_SPARSE_BINDING_BIT
+ queueCount                  = 1 queueFlags                  = QUEUE_VIDEO_DECODE_BIT_KHR
+ queueCount                  = 2 queueFlags                  = QUEUE_TRANSFER_BIT | QUEUE_SPARSE_BINDING_BIT
+ queueCount                  = 1 queueFlags                  = QUEUE_VIDEO_ENCODE_BIT_KHR
+ queueCount                  = 1 queueFlags                  = QUEUE_SPARSE_BINDING_BIT
+
+# 1. cost per bind: residency x usage. Arguments: fam queue resid usage N pattern nmem prebound
+## sparse_queue cost 0 0 1 1 4096 scat 1 0
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 205472 us (50.16/page) call+fence 205483 us  user 4575 sys 81752 voluntary-sleeps 14983
+rebnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 189261 us (46.21/page) call+fence 189269 us  user 9873 sys 70422 voluntary-sleeps 14376
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 292863 us (71.50/page) call+fence 292881 us  user 3272 sys 101122 voluntary-sleeps 22757
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 199071 us (48.60/page) call+fence 199078 us  user 5367 sys 79039 voluntary-sleeps 16741
+rebnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 183657 us (44.84/page) call+fence 183665 us  user 17 sys 74382 voluntary-sleeps 15854
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 282869 us (69.06/page) call+fence 282877 us  user 1129 sys 108096 voluntary-sleeps 23780
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 199111 us (48.61/page) call+fence 199119 us  user 2590 sys 79806 voluntary-sleeps 16736
+rebnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 188368 us (45.99/page) call+fence 188377 us  user 1272 sys 76436 voluntary-sleeps 15843
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 281362 us (68.69/page) call+fence 281370 us  user 5264 sys 98380 voluntary-sleeps 23048
+## sparse_queue cost 0 0 1 0 4096 scat 1 0
+bind  fam0 q0 resid1 usage0 N=4096 scat nmem=1 pre=0 run0: call 88550 us (21.62/page) call+fence 88560 us  user 2359 sys 39553 voluntary-sleeps 6693
+rebnd fam0 q0 resid1 usage0 N=4096 scat nmem=1 pre=0 run0: call 92225 us (22.52/page) call+fence 92234 us  user 5796 sys 32320 voluntary-sleeps 7758
+unbnd fam0 q0 resid1 usage0 N=4096 scat nmem=1 pre=0 run0: call 136893 us (33.42/page) call+fence 136900 us  user 2099 sys 47589 voluntary-sleeps 11945
+bind  fam0 q0 resid1 usage0 N=4096 scat nmem=1 pre=0 run1: call 97084 us (23.70/page) call+fence 97093 us  user 1913 sys 38410 voluntary-sleeps 8474
+rebnd fam0 q0 resid1 usage0 N=4096 scat nmem=1 pre=0 run1: call 90274 us (22.04/page) call+fence 90282 us  user 3689 sys 33055 voluntary-sleeps 7712
+unbnd fam0 q0 resid1 usage0 N=4096 scat nmem=1 pre=0 run1: call 138648 us (33.85/page) call+fence 138656 us  user 547 sys 49456 voluntary-sleeps 11576
+bind  fam0 q0 resid1 usage0 N=4096 scat nmem=1 pre=0 run2: call 98596 us (24.07/page) call+fence 98606 us  user 2298 sys 39289 voluntary-sleeps 8399
+rebnd fam0 q0 resid1 usage0 N=4096 scat nmem=1 pre=0 run2: call 92410 us (22.56/page) call+fence 92419 us  user 911 sys 37136 voluntary-sleeps 7756
+unbnd fam0 q0 resid1 usage0 N=4096 scat nmem=1 pre=0 run2: call 137415 us (33.55/page) call+fence 137424 us  user 2169 sys 51930 voluntary-sleeps 12009
+## sparse_queue cost 0 0 0 1 4096 scat 1 0
+bind  fam0 q0 resid0 usage1 N=4096 scat nmem=1 pre=0 run0: call 85856 us (20.96/page) call+fence 85866 us  user 735 sys 38847 voluntary-sleeps 7241
+rebnd fam0 q0 resid0 usage1 N=4096 scat nmem=1 pre=0 run0: call 92372 us (22.55/page) call+fence 92380 us  user 0 sys 38046 voluntary-sleeps 7962
+unbnd fam0 q0 resid0 usage1 N=4096 scat nmem=1 pre=0 run0: call 140684 us (34.35/page) call+fence 140693 us  user 732 sys 52197 voluntary-sleeps 11895
+bind  fam0 q0 resid0 usage1 N=4096 scat nmem=1 pre=0 run1: call 99576 us (24.31/page) call+fence 99587 us  user 991 sys 41381 voluntary-sleeps 8368
+rebnd fam0 q0 resid0 usage1 N=4096 scat nmem=1 pre=0 run1: call 97009 us (23.68/page) call+fence 97017 us  user 5448 sys 33550 voluntary-sleeps 7061
+unbnd fam0 q0 resid0 usage1 N=4096 scat nmem=1 pre=0 run1: call 137027 us (33.45/page) call+fence 137036 us  user 3274 sys 50275 voluntary-sleeps 12007
+bind  fam0 q0 resid0 usage1 N=4096 scat nmem=1 pre=0 run2: call 98003 us (23.93/page) call+fence 98011 us  user 1249 sys 42175 voluntary-sleeps 8307
+rebnd fam0 q0 resid0 usage1 N=4096 scat nmem=1 pre=0 run2: call 89805 us (21.93/page) call+fence 89813 us  user 2805 sys 34953 voluntary-sleeps 7804
+unbnd fam0 q0 resid0 usage1 N=4096 scat nmem=1 pre=0 run2: call 139097 us (33.96/page) call+fence 139106 us  user 3677 sys 47452 voluntary-sleeps 11933
+## sparse_queue cost 0 0 0 0 4096 scat 1 0
+bind  fam0 q0 resid0 usage0 N=4096 scat nmem=1 pre=0 run0: call 87304 us (21.31/page) call+fence 87315 us  user 3628 sys 34392 voluntary-sleeps 6978
+rebnd fam0 q0 resid0 usage0 N=4096 scat nmem=1 pre=0 run0: call 101737 us (24.84/page) call+fence 101748 us  user 3237 sys 36597 voluntary-sleeps 6972
+unbnd fam0 q0 resid0 usage0 N=4096 scat nmem=1 pre=0 run0: call 144984 us (35.40/page) call+fence 144999 us  user 2189 sys 51336 voluntary-sleeps 10285
+bind  fam0 q0 resid0 usage0 N=4096 scat nmem=1 pre=0 run1: call 98968 us (24.16/page) call+fence 98988 us  user 2159 sys 41014 voluntary-sleeps 7616
+rebnd fam0 q0 resid0 usage0 N=4096 scat nmem=1 pre=0 run1: call 91673 us (22.38/page) call+fence 91682 us  user 1604 sys 36258 voluntary-sleeps 7722
+unbnd fam0 q0 resid0 usage0 N=4096 scat nmem=1 pre=0 run1: call 142334 us (34.75/page) call+fence 142343 us  user 247 sys 53927 voluntary-sleeps 11553
+bind  fam0 q0 resid0 usage0 N=4096 scat nmem=1 pre=0 run2: call 98495 us (24.05/page) call+fence 98502 us  user 400 sys 42146 voluntary-sleeps 8234
+rebnd fam0 q0 resid0 usage0 N=4096 scat nmem=1 pre=0 run2: call 93614 us (22.86/page) call+fence 93623 us  user 3170 sys 34621 voluntary-sleeps 7735
+unbnd fam0 q0 resid0 usage0 N=4096 scat nmem=1 pre=0 run2: call 140858 us (34.39/page) call+fence 140866 us  user 3714 sys 51090 voluntary-sleeps 11182
+
+# 1. patterns, memory objects, bindings alive, N
+## sparse_queue cost 0 0 1 1 4096 seq 1 0
+bind  fam0 q0 resid1 usage1 N=4096 seq nmem=1 pre=0 run0: call 594 us (0.14/page) call+fence 603 us  user 0 sys 355 voluntary-sleeps 19
+rebnd fam0 q0 resid1 usage1 N=4096 seq nmem=1 pre=0 run0: call 4874 us (1.19/page) call+fence 4885 us  user 197 sys 1772 voluntary-sleeps 261
+unbnd fam0 q0 resid1 usage1 N=4096 seq nmem=1 pre=0 run0: call 776 us (0.19/page) call+fence 785 us  user 77 sys 474 voluntary-sleeps 17
+bind  fam0 q0 resid1 usage1 N=4096 seq nmem=1 pre=0 run1: call 619 us (0.15/page) call+fence 628 us  user 0 sys 333 voluntary-sleeps 28
+rebnd fam0 q0 resid1 usage1 N=4096 seq nmem=1 pre=0 run1: call 4553 us (1.11/page) call+fence 4558 us  user 0 sys 1529 voluntary-sleeps 282
+unbnd fam0 q0 resid1 usage1 N=4096 seq nmem=1 pre=0 run1: call 1011 us (0.25/page) call+fence 1015 us  user 27 sys 357 voluntary-sleeps 61
+bind  fam0 q0 resid1 usage1 N=4096 seq nmem=1 pre=0 run2: call 579 us (0.14/page) call+fence 586 us  user 0 sys 251 voluntary-sleeps 30
+rebnd fam0 q0 resid1 usage1 N=4096 seq nmem=1 pre=0 run2: call 4530 us (1.11/page) call+fence 4536 us  user 0 sys 1657 voluntary-sleeps 280
+unbnd fam0 q0 resid1 usage1 N=4096 seq nmem=1 pre=0 run2: call 1001 us (0.24/page) call+fence 1007 us  user 0 sys 405 voluntary-sleeps 57
+## sparse_queue cost 0 0 1 1 4096 runs8 1 0
+bind  fam0 q0 resid1 usage1 N=4096 runs8 nmem=1 pre=0 run0: call 39107 us (9.55/page) call+fence 39117 us  user 398 sys 14139 voluntary-sleeps 2988
+rebnd fam0 q0 resid1 usage1 N=4096 runs8 nmem=1 pre=0 run0: call 24089 us (5.88/page) call+fence 24097 us  user 259 sys 9316 voluntary-sleeps 1950
+unbnd fam0 q0 resid1 usage1 N=4096 runs8 nmem=1 pre=0 run0: call 36114 us (8.82/page) call+fence 36124 us  user 1204 sys 12484 voluntary-sleeps 2728
+bind  fam0 q0 resid1 usage1 N=4096 runs8 nmem=1 pre=0 run1: call 39538 us (9.65/page) call+fence 39546 us  user 527 sys 13543 voluntary-sleeps 2936
+rebnd fam0 q0 resid1 usage1 N=4096 runs8 nmem=1 pre=0 run1: call 22110 us (5.40/page) call+fence 22117 us  user 1541 sys 8462 voluntary-sleeps 2003
+unbnd fam0 q0 resid1 usage1 N=4096 runs8 nmem=1 pre=0 run1: call 35143 us (8.58/page) call+fence 35151 us  user 2512 sys 10037 voluntary-sleeps 2953
+bind  fam0 q0 resid1 usage1 N=4096 runs8 nmem=1 pre=0 run2: call 38948 us (9.51/page) call+fence 38957 us  user 1 sys 13667 voluntary-sleeps 2946
+rebnd fam0 q0 resid1 usage1 N=4096 runs8 nmem=1 pre=0 run2: call 28100 us (6.86/page) call+fence 28109 us  user 0 sys 9965 voluntary-sleeps 1729
+unbnd fam0 q0 resid1 usage1 N=4096 runs8 nmem=1 pre=0 run2: call 34097 us (8.32/page) call+fence 34104 us  user 295 sys 12645 voluntary-sleeps 2974
+## sparse_queue cost 0 0 1 1 4096 zero 1 0
+bind  fam0 q0 resid1 usage1 N=4096 zero nmem=1 pre=0 run0: call 194685 us (47.53/page) call+fence 194695 us  user 2163 sys 77073 voluntary-sleeps 15817
+rebnd fam0 q0 resid1 usage1 N=4096 zero nmem=1 pre=0 run0: call 184935 us (45.15/page) call+fence 184942 us  user 2914 sys 73390 voluntary-sleeps 15589
+unbnd fam0 q0 resid1 usage1 N=4096 zero nmem=1 pre=0 run0: call 94894 us (23.17/page) call+fence 94904 us  user 392 sys 27325 voluntary-sleeps 7698
+bind  fam0 q0 resid1 usage1 N=4096 zero nmem=1 pre=0 run1: call 196521 us (47.98/page) call+fence 196529 us  user 5506 sys 71176 voluntary-sleeps 16326
+rebnd fam0 q0 resid1 usage1 N=4096 zero nmem=1 pre=0 run1: call 182990 us (44.68/page) call+fence 182999 us  user 6236 sys 68336 voluntary-sleeps 15891
+unbnd fam0 q0 resid1 usage1 N=4096 zero nmem=1 pre=0 run1: call 94245 us (23.01/page) call+fence 94253 us  user 666 sys 29062 voluntary-sleeps 7910
+bind  fam0 q0 resid1 usage1 N=4096 zero nmem=1 pre=0 run2: call 197640 us (48.25/page) call+fence 197647 us  user 2825 sys 77990 voluntary-sleeps 15567
+rebnd fam0 q0 resid1 usage1 N=4096 zero nmem=1 pre=0 run2: call 189162 us (46.18/page) call+fence 189171 us  user 3319 sys 73148 voluntary-sleeps 15630
+unbnd fam0 q0 resid1 usage1 N=4096 zero nmem=1 pre=0 run2: call 97690 us (23.85/page) call+fence 97698 us  user 40 sys 29318 voluntary-sleeps 7790
+## sparse_queue cost 0 0 1 1 4096 scat 16 0
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=16 pre=0 run0: call 210413 us (51.37/page) call+fence 210424 us  user 2816 sys 82379 voluntary-sleeps 16543
+rebnd fam0 q0 resid1 usage1 N=4096 scat nmem=16 pre=0 run0: call 193332 us (47.20/page) call+fence 193344 us  user 2370 sys 74865 voluntary-sleeps 15688
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=16 pre=0 run0: call 287311 us (70.14/page) call+fence 287319 us  user 6790 sys 99105 voluntary-sleeps 23440
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=16 pre=0 run1: call 205153 us (50.09/page) call+fence 205166 us  user 1362 sys 82699 voluntary-sleeps 16409
+rebnd fam0 q0 resid1 usage1 N=4096 scat nmem=16 pre=0 run1: call 190050 us (46.40/page) call+fence 190061 us  user 1362 sys 80334 voluntary-sleeps 14256
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=16 pre=0 run1: call 305320 us (74.54/page) call+fence 305330 us  user 7735 sys 126987 voluntary-sleeps 21910
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=16 pre=0 run2: call 199596 us (48.73/page) call+fence 199603 us  user 3207 sys 81251 voluntary-sleeps 16702
+rebnd fam0 q0 resid1 usage1 N=4096 scat nmem=16 pre=0 run2: call 187954 us (45.89/page) call+fence 187964 us  user 4941 sys 74997 voluntary-sleeps 15255
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=16 pre=0 run2: call 283329 us (69.17/page) call+fence 283337 us  user 5531 sys 99808 voluntary-sleeps 22199
+## sparse_queue cost 0 0 1 1 4096 scat 1 16384
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=16384 run0: call 199301 us (48.66/page) call+fence 199309 us  user 3150 sys 81359 voluntary-sleeps 16400
+rebnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=16384 run0: call 185651 us (45.32/page) call+fence 185658 us  user 1330 sys 76195 voluntary-sleeps 15944
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=16384 run0: call 645914 us (157.69/page) call+fence 645922 us  user 3720 sys 208170 voluntary-sleeps 55868
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=16384 run1: call 198263 us (48.40/page) call+fence 198274 us  user 3098 sys 79528 voluntary-sleeps 16350
+rebnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=16384 run1: call 185998 us (45.41/page) call+fence 186007 us  user 3066 sys 74973 voluntary-sleeps 15800
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=16384 run1: call 661971 us (161.61/page) call+fence 661979 us  user 41 sys 217738 voluntary-sleeps 54314
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=16384 run2: call 220579 us (53.85/page) call+fence 220591 us  user 4668 sys 83020 voluntary-sleeps 2327
+rebnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=16384 run2: call 227999 us (55.66/page) call+fence 228012 us  user 5460 sys 79632 voluntary-sleeps 4280
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=16384 run2: call 825595 us (201.56/page) call+fence 825613 us  user 2380 sys 244652 voluntary-sleeps 29392
+## sparse_queue cost 0 0 1 1 1 scat 1 0
+bind  fam0 q0 resid1 usage1 N=1 scat nmem=1 pre=0 run0: call 73 us (72.98/page) call+fence 84 us  user 11 sys 67 voluntary-sleeps 0
+rebnd fam0 q0 resid1 usage1 N=1 scat nmem=1 pre=0 run0: call 21 us (21.37/page) call+fence 26 us  user 3 sys 21 voluntary-sleeps 0
+unbnd fam0 q0 resid1 usage1 N=1 scat nmem=1 pre=0 run0: call 152 us (151.74/page) call+fence 157 us  user 12 sys 69 voluntary-sleeps 0
+bind  fam0 q0 resid1 usage1 N=1 scat nmem=1 pre=0 run1: call 129 us (129.10/page) call+fence 138 us  user 9 sys 65 voluntary-sleeps 0
+rebnd fam0 q0 resid1 usage1 N=1 scat nmem=1 pre=0 run1: call 16 us (16.34/page) call+fence 20 us  user 2 sys 16 voluntary-sleeps 0
+unbnd fam0 q0 resid1 usage1 N=1 scat nmem=1 pre=0 run1: call 334 us (334.06/page) call+fence 339 us  user 11 sys 86 voluntary-sleeps 3
+bind  fam0 q0 resid1 usage1 N=1 scat nmem=1 pre=0 run2: call 123 us (122.55/page) call+fence 134 us  user 11 sys 90 voluntary-sleeps 4
+rebnd fam0 q0 resid1 usage1 N=1 scat nmem=1 pre=0 run2: call 30 us (30.30/page) call+fence 34 us  user 3 sys 25 voluntary-sleeps 1
+unbnd fam0 q0 resid1 usage1 N=1 scat nmem=1 pre=0 run2: call 138 us (137.60/page) call+fence 142 us  user 11 sys 95 voluntary-sleeps 5
+## sparse_queue cost 0 0 1 1 16 scat 1 0
+bind  fam0 q0 resid1 usage1 N=16 scat nmem=1 pre=0 run0: call 1089 us (68.04/page) call+fence 1101 us  user 82 sys 385 voluntary-sleeps 65
+rebnd fam0 q0 resid1 usage1 N=16 scat nmem=1 pre=0 run0: call 4850 us (303.10/page) call+fence 4862 us  user 0 sys 526 voluntary-sleeps 48
+unbnd fam0 q0 resid1 usage1 N=16 scat nmem=1 pre=0 run0: call 341 us (21.31/page) call+fence 348 us  user 0 sys 344 voluntary-sleeps 0
+bind  fam0 q0 resid1 usage1 N=16 scat nmem=1 pre=0 run1: call 1078 us (67.34/page) call+fence 1088 us  user 96 sys 543 voluntary-sleeps 56
+rebnd fam0 q0 resid1 usage1 N=16 scat nmem=1 pre=0 run1: call 1316 us (82.24/page) call+fence 1325 us  user 312 sys 0 voluntary-sleeps 11
+unbnd fam0 q0 resid1 usage1 N=16 scat nmem=1 pre=0 run1: call 1182 us (73.90/page) call+fence 1190 us  user 512 sys 0 voluntary-sleeps 26
+bind  fam0 q0 resid1 usage1 N=16 scat nmem=1 pre=0 run2: call 2599 us (162.45/page) call+fence 2618 us  user 537 sys 1 voluntary-sleeps 15
+rebnd fam0 q0 resid1 usage1 N=16 scat nmem=1 pre=0 run2: call 259 us (16.21/page) call+fence 266 us  user 262 sys 0 voluntary-sleeps 0
+unbnd fam0 q0 resid1 usage1 N=16 scat nmem=1 pre=0 run2: call 672 us (41.98/page) call+fence 678 us  user 252 sys 184 voluntary-sleeps 2
+## sparse_queue cost 0 0 1 1 256 scat 1 0
+bind  fam0 q0 resid1 usage1 N=256 scat nmem=1 pre=0 run0: call 16831 us (65.75/page) call+fence 16850 us  user 1006 sys 6945 voluntary-sleeps 861
+rebnd fam0 q0 resid1 usage1 N=256 scat nmem=1 pre=0 run0: call 14074 us (54.98/page) call+fence 14087 us  user 100 sys 6365 voluntary-sleeps 476
+unbnd fam0 q0 resid1 usage1 N=256 scat nmem=1 pre=0 run0: call 22311 us (87.15/page) call+fence 22591 us  user 197 sys 9135 voluntary-sleeps 708
+bind  fam0 q0 resid1 usage1 N=256 scat nmem=1 pre=0 run1: call 17414 us (68.02/page) call+fence 17430 us  user 1354 sys 4172 voluntary-sleeps 456
+rebnd fam0 q0 resid1 usage1 N=256 scat nmem=1 pre=0 run1: call 12428 us (48.55/page) call+fence 12447 us  user 0 sys 5367 voluntary-sleeps 553
+unbnd fam0 q0 resid1 usage1 N=256 scat nmem=1 pre=0 run1: call 21627 us (84.48/page) call+fence 21647 us  user 0 sys 6414 voluntary-sleeps 626
+bind  fam0 q0 resid1 usage1 N=256 scat nmem=1 pre=0 run2: call 15865 us (61.97/page) call+fence 15883 us  user 3 sys 5248 voluntary-sleeps 228
+rebnd fam0 q0 resid1 usage1 N=256 scat nmem=1 pre=0 run2: call 14811 us (57.86/page) call+fence 14833 us  user 0 sys 4912 voluntary-sleeps 75
+unbnd fam0 q0 resid1 usage1 N=256 scat nmem=1 pre=0 run2: call 19484 us (76.11/page) call+fence 19500 us  user 649 sys 5666 voluntary-sleeps 453
+## sparse_queue cost 0 0 1 1 1024 scat 1 0
+bind  fam0 q0 resid1 usage1 N=1024 scat nmem=1 pre=0 run0: call 75578 us (73.81/page) call+fence 75964 us  user 999 sys 29175 voluntary-sleeps 1347
+rebnd fam0 q0 resid1 usage1 N=1024 scat nmem=1 pre=0 run0: call 54320 us (53.05/page) call+fence 54331 us  user 1023 sys 19398 voluntary-sleeps 622
+unbnd fam0 q0 resid1 usage1 N=1024 scat nmem=1 pre=0 run0: call 100000 us (97.66/page) call+fence 100038 us  user 2380 sys 31296 voluntary-sleeps 3001
+bind  fam0 q0 resid1 usage1 N=1024 scat nmem=1 pre=0 run1: call 76724 us (74.93/page) call+fence 76738 us  user 0 sys 28721 voluntary-sleeps 2240
+rebnd fam0 q0 resid1 usage1 N=1024 scat nmem=1 pre=0 run1: call 67142 us (65.57/page) call+fence 67154 us  user 822 sys 24618 voluntary-sleeps 1748
+unbnd fam0 q0 resid1 usage1 N=1024 scat nmem=1 pre=0 run1: call 97796 us (95.50/page) call+fence 97863 us  user 1072 sys 30126 voluntary-sleeps 2367
+bind  fam0 q0 resid1 usage1 N=1024 scat nmem=1 pre=0 run2: call 67784 us (66.20/page) call+fence 67801 us  user 32 sys 23194 voluntary-sleeps 1379
+rebnd fam0 q0 resid1 usage1 N=1024 scat nmem=1 pre=0 run2: call 65679 us (64.14/page) call+fence 65695 us  user 409 sys 19155 voluntary-sleeps 1359
+unbnd fam0 q0 resid1 usage1 N=1024 scat nmem=1 pre=0 run2: call 91782 us (89.63/page) call+fence 91801 us  user 8 sys 26620 voluntary-sleeps 1918
+
+# one bind entry of N pages
+## sparse_queue big 0 0 1 1 16384
+one bind of 16384 pages fam0 q0 resid1 usage1 run0: call 2798 us (0.17/page) call+fence 2813 user 1 sys 1405 voluntary-sleeps 110
+one bind of 16384 pages fam0 q0 resid1 usage1 run1: call 2771 us (0.17/page) call+fence 2783 user 0 sys 1531 voluntary-sleeps 116
+one bind of 16384 pages fam0 q0 resid1 usage1 run2: call 3053 us (0.19/page) call+fence 3075 user 188 sys 1276 voluntary-sleeps 24
+## sparse_queue big 0 0 1 1 4096
+one bind of 4096 pages fam0 q0 resid1 usage1 run0: call 268 us (0.07/page) call+fence 278 user 61 sys 212 voluntary-sleeps 0
+one bind of 4096 pages fam0 q0 resid1 usage1 run1: call 698 us (0.17/page) call+fence 711 user 90 sys 344 voluntary-sleeps 26
+one bind of 4096 pages fam0 q0 resid1 usage1 run2: call 769 us (0.19/page) call+fence 782 user 1 sys 281 voluntary-sleeps 29
+## sparse_queue big 0 0 1 1 512
+one bind of 512 pages fam0 q0 resid1 usage1 run0: call 417 us (0.81/page) call+fence 433 user 16 sys 85 voluntary-sleeps 1
+one bind of 512 pages fam0 q0 resid1 usage1 run1: call 65 us (0.13/page) call+fence 76 user 9 sys 59 voluntary-sleeps 0
+one bind of 512 pages fam0 q0 resid1 usage1 run2: call 125 us (0.24/page) call+fence 137 user 11 sys 74 voluntary-sleeps 1
+## sparse_queue big 0 0 0 1 16384
+one bind of 16384 pages fam0 q0 resid0 usage1 run0: call 395 us (0.02/page) call+fence 418 user 56 sys 295 voluntary-sleeps 0
+one bind of 16384 pages fam0 q0 resid0 usage1 run1: call 409 us (0.02/page) call+fence 416 user 0 sys 338 voluntary-sleeps 0
+one bind of 16384 pages fam0 q0 resid0 usage1 run2: call 320 us (0.02/page) call+fence 328 user 0 sys 323 voluntary-sleeps 0
+
+# 2. which queue: bind call time on each queue (fam4 = sparse-only)
+## sparse_queue cost 0 0 1 1 4096 scat 1 0
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 281323 us (68.68/page) call+fence 281372 us  user 6164 sys 93979 voluntary-sleeps 3567
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 402594 us (98.29/page) call+fence 402609 us  user 8797 sys 136037 voluntary-sleeps 12685
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 291758 us (71.23/page) call+fence 291770 us  user 3537 sys 87666 voluntary-sleeps 4171
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 420122 us (102.57/page) call+fence 420137 us  user 4677 sys 133299 voluntary-sleeps 11626
+bind  fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 278178 us (67.91/page) call+fence 278193 us  user 5126 sys 88549 voluntary-sleeps 6458
+unbnd fam0 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 370153 us (90.37/page) call+fence 370174 us  user 5193 sys 117090 voluntary-sleeps 10854
+## sparse_queue cost 1 0 1 1 4096 scat 1 0
+bind  fam1 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 288120 us (70.34/page) call+fence 288139 us  user 4664 sys 104218 voluntary-sleeps 6008
+unbnd fam1 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 401443 us (98.01/page) call+fence 401455 us  user 9157 sys 121173 voluntary-sleeps 15082
+bind  fam1 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 271401 us (66.26/page) call+fence 271413 us  user 4902 sys 97215 voluntary-sleeps 7505
+unbnd fam1 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 376631 us (91.95/page) call+fence 376645 us  user 10520 sys 122572 voluntary-sleeps 10665
+bind  fam1 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 274503 us (67.02/page) call+fence 274536 us  user 9770 sys 104080 voluntary-sleeps 7945
+unbnd fam1 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 483475 us (118.04/page) call+fence 483490 us  user 6000 sys 137101 voluntary-sleeps 12197
+## sparse_queue cost 1 1 1 1 4096 scat 1 0
+bind  fam1 q1 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 403186 us (98.43/page) call+fence 403210 us  user 3211 sys 81332 voluntary-sleeps 1723
+unbnd fam1 q1 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 454780 us (111.03/page) call+fence 454791 us  user 9205 sys 103992 voluntary-sleeps 6520
+bind  fam1 q1 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 586162 us (143.11/page) call+fence 586195 us  user 5440 sys 109771 voluntary-sleeps 2890
+unbnd fam1 q1 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 806956 us (197.01/page) call+fence 806968 us  user 6314 sys 141057 voluntary-sleeps 3091
+bind  fam1 q1 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 224474 us (54.80/page) call+fence 224482 us  user 3933 sys 86302 voluntary-sleeps 16275
+unbnd fam1 q1 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 313526 us (76.54/page) call+fence 313535 us  user 7621 sys 110164 voluntary-sleeps 21897
+## sparse_queue cost 4 0 1 1 4096 scat 1 0
+bind  fam4 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 76 us (0.02/page) call+fence 226533 us  user 7 sys 72 voluntary-sleeps 0
+unbnd fam4 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run0: call 20 us (0.00/page) call+fence 314692 us  user 1 sys 21 voluntary-sleeps 0
+bind  fam4 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 19 us (0.00/page) call+fence 225717 us  user 1 sys 22 voluntary-sleeps 0
+unbnd fam4 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run1: call 16 us (0.00/page) call+fence 310362 us  user 1 sys 18 voluntary-sleeps 0
+bind  fam4 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 18 us (0.00/page) call+fence 228746 us  user 1 sys 20 voluntary-sleeps 0
+unbnd fam4 q0 resid1 usage1 N=4096 scat nmem=1 pre=0 run2: call 17 us (0.00/page) call+fence 309452 us  user 1 sys 18 voluntary-sleeps 0
+
+# 2. drawing rate on fam0/q0 alone and with 4096-bind bursts on the other queue
+## sparse_queue conc 4 0 1 1 4096
+ALONE bind(fam4 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run0: submits/s 2356  mean 424 us p50 405 p99 824 max 18453 us | bursts 0 (mean 0.0 ms, max 0.0 ms)
+ALONE bind(fam4 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run1: submits/s 2327  mean 430 us p50 415 p99 879 max 2810 us | bursts 0 (mean 0.0 ms, max 0.0 ms)
+ALONE bind(fam4 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run2: submits/s 2311  mean 433 us p50 422 p99 860 max 2348 us | bursts 0 (mean 0.0 ms, max 0.0 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run0: submits/s 57  mean 17394 us p50 17169 p99 26309 max 27180 us | bursts 8 (mean 277.8 ms, max 401.4 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run1: submits/s 74  mean 13535 us p50 12975 p99 17853 max 18512 us | bursts 10 (mean 215.1 ms, max 231.2 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run2: submits/s 74  mean 13455 us p50 12864 p99 18774 max 23113 us | bursts 10 (mean 213.8 ms, max 227.3 ms)
+## sparse_queue conc 1 0 1 1 4096
+ALONE bind(fam1 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run0: submits/s 2407  mean 415 us p50 399 p99 746 max 16978 us | bursts 0 (mean 0.0 ms, max 0.0 ms)
+ALONE bind(fam1 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run1: submits/s 2424  mean 412 us p50 399 p99 754 max 1972 us | bursts 0 (mean 0.0 ms, max 0.0 ms)
+ALONE bind(fam1 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run2: submits/s 2377  mean 421 us p50 408 p99 779 max 2014 us | bursts 0 (mean 0.0 ms, max 0.0 ms)
+WITH bind(fam1 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run0: submits/s 100  mean 9964 us p50 12494 p99 25908 max 27958 us | bursts 9 (mean 245.5 ms, max 344.0 ms)
+WITH bind(fam1 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run1: submits/s 84  mean 11926 us p50 13526 p99 16757 max 16813 us | bursts 10 (mean 219.7 ms, max 226.6 ms)
+WITH bind(fam1 q0 resid1 usage1 N=4096 chunk 4096 gap 0 us) run2: submits/s 71  mean 14052 us p50 14552 p99 17205 max 19895 us | bursts 9 (mean 230.4 ms, max 240.6 ms)
+
+# 2. the same, bursts sent in chunks with a sleep between
+## sparse_queue conc 4 0 1 1 4096 256 0
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 256 gap 0 us) run0: submits/s 78  mean 12790 us p50 14220 p99 22815 max 24535 us | bursts 9 (mean 223.8 ms, max 354.1 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 256 gap 0 us) run1: submits/s 75  mean 13257 us p50 14249 p99 15995 max 16235 us | bursts 9 (mean 223.4 ms, max 233.5 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 256 gap 0 us) run2: submits/s 74  mean 13534 us p50 14442 p99 16373 max 18172 us | bursts 9 (mean 224.2 ms, max 235.9 ms)
+## sparse_queue conc 4 0 1 1 4096 64 0
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 64 gap 0 us) run0: submits/s 77  mean 12906 us p50 11818 p99 21094 max 22749 us | bursts 10 (mean 201.5 ms, max 296.1 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 64 gap 0 us) run1: submits/s 82  mean 12237 us p50 11673 p99 17354 max 17672 us | bursts 11 (mean 182.6 ms, max 200.4 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 64 gap 0 us) run2: submits/s 82  mean 12163 us p50 11631 p99 16116 max 17214 us | bursts 11 (mean 182.5 ms, max 196.6 ms)
+## sparse_queue conc 4 0 1 1 4096 64 2000
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 64 gap 2000 us) run0: submits/s 82  mean 12235 us p50 11576 p99 18994 max 19863 us | bursts 10 (mean 200.8 ms, max 293.0 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 64 gap 2000 us) run1: submits/s 84  mean 11871 us p50 11532 p99 14878 max 15573 us | bursts 11 (mean 182.6 ms, max 198.6 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 64 gap 2000 us) run2: submits/s 86  mean 11685 us p50 11496 p99 15462 max 15771 us | bursts 11 (mean 182.9 ms, max 195.8 ms)
+## sparse_queue conc 4 0 1 1 4096 16 1000
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 16 gap 1000 us) run0: submits/s 810  mean 1235 us p50 1092 p99 7929 max 12285 us | bursts 7 (mean 285.9 ms, max 339.3 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 16 gap 1000 us) run1: submits/s 959  mean 1043 us p50 1094 p99 2416 max 4172 us | bursts 6 (mean 333.7 ms, max 368.2 ms)
+WITH bind(fam4 q0 resid1 usage1 N=4096 chunk 16 gap 1000 us) run2: submits/s 946  mean 1057 us p50 1117 p99 2125 max 3988 us | bursts 6 (mean 333.5 ms, max 384.9 ms)
+
+# 2. bind cost when chunked, nothing else running
+## sparse_queue chunks 4 0 1 1 1024 4096 0
+chunks fam4 q0 resid1 usage1 N=1024 chunk 4096 gap 0 us run0: total 60.0 ms, of which in bind+fence 60.0 ms (58.6 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 4096 gap 0 us run1: total 58.3 ms, of which in bind+fence 58.3 ms (57.0 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 4096 gap 0 us run2: total 58.4 ms, of which in bind+fence 58.4 ms (57.1 us/bind)
+## sparse_queue chunks 4 0 1 1 1024 16 0
+chunks fam4 q0 resid1 usage1 N=1024 chunk 16 gap 0 us run0: total 54.9 ms, of which in bind+fence 52.7 ms (51.4 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 16 gap 0 us run1: total 60.2 ms, of which in bind+fence 59.6 ms (58.2 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 16 gap 0 us run2: total 59.6 ms, of which in bind+fence 59.2 ms (57.8 us/bind)
+## sparse_queue chunks 4 0 1 1 1024 16 1000
+chunks fam4 q0 resid1 usage1 N=1024 chunk 16 gap 1000 us run0: total 99.7 ms, of which in bind+fence 31.3 ms (30.5 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 16 gap 1000 us run1: total 105.0 ms, of which in bind+fence 34.6 ms (33.8 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 16 gap 1000 us run2: total 106.8 ms, of which in bind+fence 35.4 ms (34.6 us/bind)
+## sparse_queue chunks 4 0 1 1 1024 64 2000
+chunks fam4 q0 resid1 usage1 N=1024 chunk 64 gap 2000 us run0: total 67.3 ms, of which in bind+fence 33.1 ms (32.3 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 64 gap 2000 us run1: total 65.7 ms, of which in bind+fence 32.3 ms (31.6 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 64 gap 2000 us run2: total 66.0 ms, of which in bind+fence 32.7 ms (31.9 us/bind)
+## sparse_queue chunks 4 0 1 1 1024 1 0
+chunks fam4 q0 resid1 usage1 N=1024 chunk 1 gap 0 us run0: total 79.8 ms, of which in bind+fence 71.9 ms (70.2 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 1 gap 0 us run1: total 64.1 ms, of which in bind+fence 59.0 ms (57.6 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 1 gap 0 us run2: total 64.0 ms, of which in bind+fence 57.7 ms (56.4 us/bind)
+## sparse_queue chunks 4 0 1 1 1024 1 50
+chunks fam4 q0 resid1 usage1 N=1024 chunk 1 gap 50 us run0: total 187.5 ms, of which in bind+fence 70.8 ms (69.1 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 1 gap 50 us run1: total 191.2 ms, of which in bind+fence 76.7 ms (74.9 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 1 gap 50 us run2: total 195.8 ms, of which in bind+fence 79.2 ms (77.4 us/bind)
+## sparse_queue chunks 4 0 1 1 1024 1 1000
+chunks fam4 q0 resid1 usage1 N=1024 chunk 1 gap 1000 us run0: total 1203.6 ms, of which in bind+fence 81.9 ms (80.0 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 1 gap 1000 us run1: total 1150.4 ms, of which in bind+fence 45.7 ms (44.6 us/bind)
+chunks fam4 q0 resid1 usage1 N=1024 chunk 1 gap 1000 us run2: total 1158.6 ms, of which in bind+fence 51.0 ms (49.8 us/bind)
+
+# 3a. holes: GiB bound to one 1 GiB memory object
+## sparse_queue holes 0 1 256
+holes resid0 usage1 256 x 1 GiB onto one 1 GiB memory object run0: 202.4 ms (0.79 ms per GiB) user 366 sys 63310 us
+   one 64 KiB rebind inside a hole: 1136 us
+holes resid0 usage1 256 x 1 GiB onto one 1 GiB memory object run1: 259.3 ms (1.01 ms per GiB) user 895 sys 63510 us
+   one 64 KiB rebind inside a hole: 1073 us
+holes resid0 usage1 256 x 1 GiB onto one 1 GiB memory object run2: 256.8 ms (1.00 ms per GiB) user 63 sys 66158 us
+   one 64 KiB rebind inside a hole: 1096 us
+## sparse_queue holes 1 1 64
+holes resid1 usage1 64 x 1 GiB onto one 1 GiB memory object run0: 260.3 ms (4.07 ms per GiB) user 58 sys 66329 us
+   one 64 KiB rebind inside a hole: 1205 us
+holes resid1 usage1 64 x 1 GiB onto one 1 GiB memory object run1: 258.1 ms (4.03 ms per GiB) user 0 sys 61430 us
+   one 64 KiB rebind inside a hole: 588 us
+holes resid1 usage1 64 x 1 GiB onto one 1 GiB memory object run2: 255.6 ms (3.99 ms per GiB) user 271 sys 60435 us
+   one 64 KiB rebind inside a hole: 604 us
+
+# 6. fallback: copy N scattered pages (class S memory) vs one contiguous region
+## sparse_queue copy 64
+copy one region per scattered page 64 pages (4 MiB) run0: record 49 us, submit+wait 457 us (9.18 GB/s)
+copy one region per scattered page 64 pages (4 MiB) run1: record 3 us, submit+wait 336 us (12.49 GB/s)
+copy one region per scattered page 64 pages (4 MiB) run2: record 2 us, submit+wait 332 us (12.62 GB/s)
+copy one contiguous region 64 pages (4 MiB) run0: record 1 us, submit+wait 331 us (12.67 GB/s)
+copy one contiguous region 64 pages (4 MiB) run1: record 0 us, submit+wait 331 us (12.67 GB/s)
+copy one contiguous region 64 pages (4 MiB) run2: record 0 us, submit+wait 332 us (12.64 GB/s)
+## sparse_queue copy 512
+copy one region per scattered page 512 pages (32 MiB) run0: record 61 us, submit+wait 4125 us (8.14 GB/s)
+copy one region per scattered page 512 pages (32 MiB) run1: record 11 us, submit+wait 2396 us (14.01 GB/s)
+copy one region per scattered page 512 pages (32 MiB) run2: record 9 us, submit+wait 2391 us (14.03 GB/s)
+copy one contiguous region 512 pages (32 MiB) run0: record 1 us, submit+wait 2391 us (14.03 GB/s)
+copy one contiguous region 512 pages (32 MiB) run1: record 1 us, submit+wait 2391 us (14.03 GB/s)
+copy one contiguous region 512 pages (32 MiB) run2: record 1 us, submit+wait 2390 us (14.04 GB/s)
+## sparse_queue copy 4096
+copy one region per scattered page 4096 pages (256 MiB) run0: record 227 us, submit+wait 20444 us (13.13 GB/s)
+copy one region per scattered page 4096 pages (256 MiB) run1: record 157 us, submit+wait 18869 us (14.23 GB/s)
+copy one region per scattered page 4096 pages (256 MiB) run2: record 67 us, submit+wait 18832 us (14.25 GB/s)
+copy one contiguous region 4096 pages (256 MiB) run0: record 2 us, submit+wait 18827 us (14.26 GB/s)
+copy one contiguous region 4096 pages (256 MiB) run1: record 4 us, submit+wait 18827 us (14.26 GB/s)
+copy one contiguous region 4096 pages (256 MiB) run2: record 3 us, submit+wait 18847 us (14.24 GB/s)
+
+# 1. ioctls: GEM_VA ioctl count (ioctl 0x64/0x48) difference between N=4096 and N=1024, 9 calls (bind, rebind, unbind x3)
+resid=1 usage=1 scat: ioctls N=1024 24593, N=4096 79889, per entry-call 200/100
+resid=1 usage=0 scat: ioctls N=1024 9229, N=4096 36877, per entry-call 100/100
+resid=0 usage=1 scat: ioctls N=1024 9229, N=4096 36877, per entry-call 100/100
+resid=1 usage=1 runs8: ioctls N=1024 8465, N=4096 15377, per entry-call 25/100

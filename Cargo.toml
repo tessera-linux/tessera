@@ -1,0 +1,80 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "vendor/*"]
+# The Windows-side shim is a workspace member so that it is listed and checked, but a plain
+# `cargo build` on Linux does not build it. It is built with cargo-xwin (see its README).
+default-members = [
+    "crates/tessera-proto",
+    "crates/tessera-pool",
+    "crates/tessera-shaders",
+    "crates/tessera-render",
+    "crates/tessera-native",
+    "crates/tessera-replay",
+    "crates/tessera-trace",
+    "vendor/victory-shader",
+    "vendor/victory-formats",
+]
+# Not default members: vendor/victory-{loader,hle,app,gpu-facade} are written for Windows (the
+# loader maps a PE, the HLE calls Win32). They are checked on Linux with the Windows crates
+# excluded, see docs/research/16-vendored-hle.md. Built by tools/build-windows.sh.
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+tessera-proto = { path = "crates/tessera-proto" }
+tessera-pool = { path = "crates/tessera-pool" }
+tessera-shaders = { path = "crates/tessera-shaders" }
+tessera-render = { path = "crates/tessera-render" }
+victory-shader = { path = "vendor/victory-shader" }
+victory-formats = { path = "vendor/victory-formats" }
+victory-core = { path = "vendor/victory-core" }
+victory-pe = { path = "vendor/victory-pe" }
+victory-pipeline = { path = "vendor/victory-pipeline" }
+victory-game = { path = "vendor/victory-game" }
+victory-loader = { path = "vendor/victory-loader" }
+victory-hle = { path = "vendor/victory-hle" }
+# The facade: package name victory-gpu so the vendored HLE compiles unchanged.
+victory-gpu = { path = "vendor/victory-gpu-facade" }
+tessera-shim = { path = "crates/tessera-shim" }
+
+# External crates of the vendored VIctory crates, at VIctory's versions.
+anyhow = "1.0.104"
+clap = { version = "4.6.9", features = ["derive"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.2"
+object = { version = "0.41.0", default-features = false, features = ["read_core", "pe", "coff", "archive", "std"] }
+windows-sys = "0.61.2"
+windows = "0.62.2"
+windows-core = "0.62.2"
+memchr = "2.8.3"
+walkdir = "2.5.1"
+opus-pure = "0.2.4"
+
+ash = { version = "0.38.0", default-features = false, features = ["loaded", "std"] }
+libc = "0.2"
+thiserror = "2.0.21"
+blake3 = "1.8.7"
+tempfile = "3.27.0"
+wayland-client = "0.31.15"
+wayland-protocols = { version = "0.32.13", features = ["client"] }
+wayland-backend = { version = "0.3.17", features = ["client_system"] }
+zlib-rs = { version = "0.6.8", default-features = false, features = ["std"] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# The diagnostics build of VIctory, as the recorder build used it: release code generation in its own
+# folder. (The `diagnostics` feature is a separate switch.)
+[profile.diag]
+inherits = "release"
+debug = "line-tables-only"

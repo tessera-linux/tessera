@@ -1,0 +1,18 @@
+[package]
+name = "dxil-spirv-sys"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Hand-written FFI declarations for the C API of dxil-spirv (DXIL to SPIR-V). The library is built outside this tree; see README.md."
+links = "dxil-spirv-c-shared"
+build = "build.rs"
+
+[features]
+# Link libdxil-spirv-c-shared. Off by default so that a workspace without the library still builds;
+# with it on, build.rs fails with build instructions when the library is not found.
+link = []
+
+[lints]
+workspace = true

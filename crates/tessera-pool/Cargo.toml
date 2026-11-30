@@ -1,0 +1,20 @@
+[package]
+name = "tessera-pool"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The page pool: Vulkan allocations exported as file descriptors, mapped in 64 KiB pieces at addresses the caller owns."
+
+[features]
+cpu-tests = []
+
+[dependencies]
+tessera-proto.workspace = true
+ash.workspace = true
+libc.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

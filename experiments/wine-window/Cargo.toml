@@ -1,0 +1,20 @@
+[package]
+name = "wine_window"
+version = "0.1.0"
+edition = "2021"
+
+# Not a member of the repository workspace (experiments are standalone).
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ash = "0.38.0"
+wayland-client = "0.31.15"
+wayland-protocols = { version = "0.32.13", features = ["client"] }
+wayland-backend = { version = "0.3.17", features = ["client_system"] }
+
+[profile.release]
+opt-level = 3
+debug = false

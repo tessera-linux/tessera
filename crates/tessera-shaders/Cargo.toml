@@ -1,0 +1,39 @@
+[package]
+name = "tessera-shaders"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Console shader to DXIL (vendored VIctory translator), DXIL to SPIR-V (dxil-spirv, behind a feature), tessera's binding layout, and a content-addressed disk cache."
+build = "build.rs"
+
+[features]
+# Link dxil-spirv (built outside the tree, found through DXIL_SPIRV_DIR; see crates/dxil-spirv-sys/README.md).
+dxil-spirv = ["dep:dxil-spirv-sys", "dxil-spirv-sys/link"]
+
+[dependencies]
+victory-shader.workspace = true
+blake3.workspace = true
+thiserror.workspace = true
+dxil-spirv-sys = { path = "../dxil-spirv-sys", optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+ash.workspace = true
+tessera-proto = { workspace = true, features = ["std"] }
+
+[lints]
+workspace = true
+
+[[example]]
+name = "coverage"
+required-features = ["dxil-spirv"]
+
+[[example]]
+name = "pipelines"
+required-features = ["dxil-spirv"]
+
+[[example]]
+name = "budget"
+required-features = ["dxil-spirv"]

@@ -1,0 +1,38 @@
+[package]
+name = "tessera-render"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The Vulkan renderer: call records to commands, descriptor mirror, pipelines, submission, and the trace replay driver."
+
+build = "build.rs"
+
+[features]
+# Pipelines from console shaders need dxil-spirv (built outside the tree, DXIL_SPIRV_DIR; see
+# crates/dxil-spirv-sys/README.md). Without it the renderer still replays memory and counts records.
+dxil-spirv = ["tessera-shaders/dxil-spirv"]
+# A native Wayland window that shows the live pictures (present.rs). Off in the tools that only replay.
+window = ["dep:wayland-client", "dep:wayland-protocols", "dep:wayland-backend"]
+
+[dependencies]
+tessera-proto = { workspace = true, features = ["std"] }
+tessera-pool.workspace = true
+tessera-shaders.workspace = true
+victory-shader.workspace = true
+victory-formats.workspace = true
+ash.workspace = true
+libc.workspace = true
+blake3.workspace = true
+thiserror.workspace = true
+wayland-client = { workspace = true, optional = true }
+wayland-protocols = { workspace = true, optional = true }
+wayland-backend = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+tessera-pool = { workspace = true, features = ["cpu-tests"] }
+
+[lints]
+workspace = true

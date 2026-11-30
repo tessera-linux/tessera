@@ -1,0 +1,26 @@
+[package]
+# The package name is the one VIctory's HLE depends on (`victory-gpu`), so the vendored HLE sources
+# compile unchanged. This crate is tessera's: it is not VIctory's GPU layer. See
+# docs/research/16-vendored-hle.md.
+name = "victory-gpu"
+description = "Facade for the vendored VIctory HLE: tessera-shim's D3D12.X device plus stubs for the rest of VIctory's GPU layer."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tessera-shim.workspace = true
+tessera-proto = { workspace = true, features = ["std"] }
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_LibraryLoader"] }
+
+[features]
+# The vendored crates ask for it; this facade has nothing to switch.
+diagnostics = []
+
+[lints]
+workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "vk_placed_map"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "native"
+path = "src/main.rs"
+
+[dependencies]
+ash = "0.38.0"
+libc = "0.2"
+
+[profile.release]
+opt-level = 3

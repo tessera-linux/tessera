@@ -1,0 +1,12 @@
+[package]
+name = "victory-formats"
+description = "Platform-level data formats: texture layouts, compressed textures, audio codecs."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"

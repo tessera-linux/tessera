@@ -1,0 +1,14 @@
+# Build output
+/target/
+/target-*/
+# Anything the policy forbids in the tree
+*.exe
+*.dll
+*.so
+*.pdb
+*.rdc
+*.spv
+*.log
+.policy-failed
+# Local recordings and caches live outside the tree (TESSERA_DATA_DIR); never here.
+/.claude/worktrees/
