@@ -87,6 +87,7 @@ sh tools/run-tessera-live.sh
 
 ## Reading the notes
 
+- [Index of every document](docs/index.md) — the map: what is where, and what is not in this tree
 - [Current status](docs/STATE.md), [progress](docs/PROGRESS.md) and [glossary](docs/glossary.md)
 - [Architecture](docs/architecture.md), [decisions](docs/decisions.md) and [roadmap](docs/roadmap.md)
 - [Prior measurements](docs/knowledge/), [research notes](docs/research/) and [vendor provenance](vendor/README.md)
